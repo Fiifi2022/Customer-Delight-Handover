@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Delight Handover</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1c1e1b; --ink-soft:#4b4d47; --muted:#8a8a80;
+    --paper:#f6f5f0; --paper-raised:#ffffff; --line:#dedad0;
+    --accent:#3e5c50; --accent-soft:#e3ebe6; --accent-strong:#294238;
+    --blue:#2f5a86; --blue-soft:#e2ecf4;
+    --amber:#a3701a; --amber-soft:#f5ead2;
+    --red:#a83b34; --red-soft:#f6e2df;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'IBM Plex Sans', sans-serif;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 24px 80px;}
+
+  /* login */
+  .login-screen{max-width:380px;margin:64px auto;background:var(--paper-raised);border:1px solid var(--line);border-radius:12px;padding:28px;}
+  .login-screen h1{font-family:'IBM Plex Serif',serif;font-size:22px;margin:0 0 4px;}
+  .login-screen p.sub{color:var(--muted);font-size:13px;margin:0 0 20px;line-height:1.5;}
+  .login-screen label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;display:block;margin-bottom:4px;}
+  .login-screen .frow{margin-bottom:14px;}
+  .login-screen input{width:100%;font-family:'IBM Plex Sans',sans-serif;font-size:14px;border:1px solid var(--line);border-radius:6px;padding:9px 11px;background:var(--paper);}
+  .login-err{color:var(--red);font-size:12.5px;margin:-6px 0 12px;}
+  .login-note{font-size:11.5px;color:var(--muted);margin-top:14px;line-height:1.5;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:8px 10px;}
+
+  .masthead{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:6px;flex-wrap:wrap;gap:16px;}
+  .masthead h1{font-family:'IBM Plex Serif',serif;font-weight:600;font-size:28px;margin:0 0 4px;letter-spacing:0.2px;}
+  .masthead p{margin:0;color:var(--muted);font-size:13.5px;}
+  .who{display:flex;align-items:center;gap:10px;}
+  .who .name-badge{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--ink-soft);}
+  .who button.linklike{background:none;border:none;color:var(--muted);font-size:12px;text-decoration:underline;cursor:pointer;padding:0;}
+  .share-note{font-size:12px;color:var(--muted);margin:0 0 20px;}
+
+  .tabbar{display:flex;gap:4px;margin-bottom:20px;border-bottom:1px solid var(--line);}
+  .tab-btn{padding:8px 14px;font-size:13px;border:none;background:none;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;font-family:'IBM Plex Sans',sans-serif;}
+  .tab-btn.active{color:var(--accent-strong);border-bottom-color:var(--accent);font-weight:500;}
+  .tab-btn:hover{color:var(--accent-strong);}
+
+  .layout{display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:start;}
+  @media (max-width:760px){.layout{grid-template-columns:1fr;}}
+
+  .panel{background:var(--paper-raised);border:1px solid var(--line);border-radius:var(--radius);}
+  .panel-pad{padding:16px;}
+
+  .side-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .side-head h2{font-size:13px;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);margin:0;font-weight:600;}
+  .icon-btn{background:none;border:1px solid var(--line);border-radius:6px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--accent-strong);font-size:16px;line-height:1;}
+  .icon-btn:hover{background:var(--accent-soft);border-color:var(--accent);}
+
+  .proj-item{padding:10px 12px;border-radius:8px;cursor:pointer;margin-bottom:6px;border:1px solid transparent;}
+  .proj-item:hover{background:var(--paper);}
+  .proj-item.active{background:var(--accent-soft);border-color:var(--accent);}
+  .proj-name{font-weight:500;font-size:14px;margin:0 0 2px;}
+  .proj-meta{font-size:11.5px;color:var(--muted);font-family:'IBM Plex Mono',monospace;}
+  .empty-side{color:var(--muted);font-size:13px;padding:12px 4px;line-height:1.5;}
+
+  .main-empty{padding:60px 20px;text-align:center;color:var(--muted);}
+  .main-empty h2{font-family:'IBM Plex Serif',serif;color:var(--ink);font-weight:600;font-size:19px;margin-bottom:6px;}
+
+  .proj-header{padding:20px 20px 16px;border-bottom:1px solid var(--line);}
+  .proj-title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;}
+  .proj-title-row h2{font-family:'IBM Plex Serif',serif;font-size:22px;margin:0;font-weight:600;}
+  .proj-sub{color:var(--muted);font-size:13.5px;margin-top:3px;}
+  .header-actions{display:flex;gap:12px;align-items:center;}
+  .del-link{border:none;background:none;color:var(--muted);font-size:12px;cursor:pointer;text-decoration:underline;padding:0;}
+  .del-link:hover{color:var(--red);}
+
+  .section{padding:18px 20px;}
+  .section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+  .section-head h3{font-size:13px;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);margin:0;font-weight:600;}
+
+  .filter-bar{display:flex;gap:10px;margin-bottom:14px;align-items:center;}
+  .filter-bar input{flex:1;font-family:'IBM Plex Sans',sans-serif;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--paper);}
+
+  .entry-form{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:16px;}
+  .entry-form .frow{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;}
+  .entry-form label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;}
+  .entry-form textarea, .entry-form input, .entry-form select{font-family:'IBM Plex Sans',sans-serif;font-size:13.5px;border:1px solid var(--line);border-radius:6px;padding:8px 10px;background:var(--paper-raised);resize:vertical;}
+  .entry-form textarea{min-height:44px;}
+  .link-add-row{display:flex;gap:8px;}
+  .link-add-row input{flex:1;}
+  .chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+  .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;background:var(--accent-soft);color:var(--accent-strong);border-radius:20px;padding:3px 10px;}
+  .chip.link-chip{background:var(--blue-soft);color:var(--blue);}
+  .chip button{background:none;border:none;cursor:pointer;color:inherit;font-size:13px;line-height:1;padding:0;}
+  .form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:4px;}
+  button.primary{background:var(--accent);color:#fff;border:none;border-radius:6px;padding:8px 14px;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;}
+  button.primary:hover{background:var(--accent-strong);}
+  button.ghost{background:none;border:1px solid var(--line);border-radius:6px;padding:8px 14px;font-size:13px;cursor:pointer;color:var(--ink-soft);}
+  button.ghost:hover{border-color:var(--accent);color:var(--accent-strong);}
+
+  table.log{width:100%;border-collapse:collapse;font-size:13.5px;}
+  table.log th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:var(--muted);font-weight:600;padding:6px 10px;border-bottom:1px solid var(--line);}
+  table.log td{padding:10px;vertical-align:top;border-bottom:1px solid #eeece4;line-height:1.5;}
+  table.log td.date-cell{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--ink-soft);white-space:nowrap;}
+  table.log td.who-cell{font-size:12px;color:var(--muted);white-space:nowrap;}
+  table.log tr:last-child td{border-bottom:none;}
+  .pending-tag{display:inline-block;font-size:10px;text-transform:uppercase;letter-spacing:0.04em;color:var(--amber);background:var(--amber-soft);padding:1px 7px;border-radius:20px;margin-bottom:4px;}
+  .row-action-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;padding:2px 4px;margin-left:4px;}
+  .row-action-btn:hover{color:var(--ink);}
+  .row-action-btn.del:hover{color:var(--red);}
+  .entry-tags{margin-top:6px;display:flex;flex-wrap:wrap;gap:5px;}
+  .entry-tags .tag-pill{font-size:11px;background:var(--accent-soft);color:var(--accent-strong);padding:2px 8px;border-radius:20px;}
+  .entry-links{margin-top:6px;display:flex;flex-direction:column;gap:3px;}
+  .entry-links a{font-size:12.5px;color:var(--blue);text-decoration:none;word-break:break-all;}
+  .entry-links a:hover{text-decoration:underline;}
+
+  .new-proj-form{padding:14px;background:var(--paper);border-top:1px solid var(--line);}
+  .new-proj-form input{width:100%;font-family:'IBM Plex Sans',sans-serif;font-size:13.5px;border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin-bottom:8px;}
+
+  .flat-panel{background:var(--paper-raised);border:1px solid var(--line);border-radius:var(--radius);padding:20px;}
+  .sub-nav{display:flex;gap:6px;margin-bottom:14px;}
+  .sub-nav-btn{background:none;border:1px solid var(--line);font-size:12px;padding:4px 10px;border-radius:20px;cursor:pointer;color:var(--muted);}
+  .sub-nav-btn.active{background:var(--accent-soft);color:var(--accent-strong);border-color:var(--accent);}
+
+  .status-badge{font-size:10.5px;text-transform:uppercase;letter-spacing:0.04em;padding:2px 9px;border-radius:20px;font-weight:500;white-space:nowrap;}
+  .status-badge.open{background:#eceae2;color:var(--ink-soft);}
+  .status-badge.inprogress{background:var(--blue-soft);color:var(--blue);}
+  .status-badge.done{background:var(--accent-soft);color:var(--accent-strong);}
+  select.status-pick{font-size:12px;border:1px solid var(--line);border-radius:20px;padding:4px 10px;background:var(--paper);color:var(--ink-soft);cursor:pointer;font-family:'IBM Plex Sans',sans-serif;}
+
+  .month-group{margin-bottom:22px;}
+  .month-group h4{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin:0 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px;}
+  .goal-card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:8px;background:var(--paper);}
+  .goal-card:last-child{margin-bottom:0;}
+  .goal-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+  .goal-text{font-size:14px;line-height:1.5;flex:1;}
+  .goal-meta{font-size:11.5px;color:var(--muted);margin-top:6px;font-family:'IBM Plex Mono',monospace;}
+
+  .admin-warning{background:var(--amber-soft);color:var(--amber);border-radius:8px;padding:10px 14px;font-size:12.5px;margin-bottom:18px;line-height:1.5;}
+  .admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px;}
+  @media (max-width:760px){.admin-grid{grid-template-columns:1fr;}}
+  .metric{background:var(--paper);border-radius:8px;padding:14px;}
+  .metric .num{font-family:'IBM Plex Serif',serif;font-size:24px;font-weight:600;}
+  .metric .lbl{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-top:2px;}
+  .feed-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #eeece4;font-size:13px;}
+  .feed-item:last-child{border-bottom:none;}
+  .feed-tag{font-size:10px;text-transform:uppercase;letter-spacing:0.04em;padding:2px 7px;border-radius:20px;background:var(--accent-soft);color:var(--accent-strong);white-space:nowrap;height:fit-content;}
+  .feed-body{flex:1;}
+  .feed-meta{font-size:11px;color:var(--muted);font-family:'IBM Plex Mono',monospace;margin-top:2px;}
+  .roster-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #eeece4;font-size:13px;}
+  .roster-row:last-child{border-bottom:none;}
+  .admin-settings-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #eeece4;font-size:13px;}
+  .admin-settings-row:last-child{border-bottom:none;}
+  .pass-val{font-family:'IBM Plex Mono',monospace;color:var(--ink-soft);}
+  .toast{position:fixed;bottom:20px;right:20px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:6px;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,0.15);display:none;z-index:1000;}
+  .save-state{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--muted);white-space:nowrap;}
+  .theme-btn{background:none;border:1px solid var(--line);border-radius:20px;padding:5px 10px;font-size:12px;cursor:pointer;color:var(--ink-soft);}
+  .theme-btn:hover{border-color:var(--accent);color:var(--accent-strong);}
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  body.dark{--ink:#f0efe9;--ink-soft:#c9c8c1;--muted:#9d9b92;--paper:#171916;--paper-raised:#20231f;--line:#3a3e38;--accent:#78a18d;--accent-soft:#293c33;--accent-strong:#a8c7b8;--blue:#8ab4de;--blue-soft:#24384c;--amber:#d4aa58;--amber-soft:#43371f;--red:#e0837c;--red-soft:#4a2a27;}
+  body.dark table.log td{border-bottom-color:#31352f;}
+  body.dark .feed-item, body.dark .roster-row, body.dark .admin-settings-row{border-bottom-color:#31352f;}
+  .notice-pill{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 6px;border-radius:20px;background:var(--red);color:#fff;font-size:10px;font-weight:600;margin-left:4px;vertical-align:middle;}
+  .notice-card{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:8px;background:var(--paper);display:flex;gap:12px;align-items:flex-start;}
+  .notice-card.unread{border-color:var(--accent);background:var(--accent-soft);}
+  .notice-body{flex:1;min-width:0;}
+  .notice-title{font-size:13.5px;line-height:1.45;}
+  .notice-meta{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);margin-top:4px;}
+  .recurring-badge{display:inline-block;font-size:10px;text-transform:uppercase;letter-spacing:.04em;background:var(--blue-soft);color:var(--blue);padding:2px 7px;border-radius:20px;margin-left:6px;}
+  .goal-updates{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line);}
+  .goal-update{font-size:12.5px;line-height:1.45;padding:5px 0;}
+  .goal-update small{color:var(--muted);font-family:'IBM Plex Mono',monospace;}
+  .inline-update{display:flex;gap:6px;margin-top:8px;}
+  .inline-update input{flex:1;font-family:'IBM Plex Sans',sans-serif;font-size:12.5px;border:1px solid var(--line);border-radius:6px;padding:7px 9px;background:var(--paper-raised);color:var(--ink);}
+  .check-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-soft);margin:4px 0 10px;}
+  .check-row input{width:auto;}
+  .admin-grid{grid-template-columns:repeat(3,1fr);}
+  @media (max-width:760px){.admin-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:520px){.admin-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="login-slot"></div>
+
+  <div id="app-root" style="display:none;">
+    <div class="masthead">
+      <div>
+        <h1>Customer Delight Handover</h1>
+        <p>What was done, when, and what's still open — shared with your group</p>
+      </div>
+      <div class="who">
+        <span class="save-state" id="save-state">Connected</span>
+        <button class="theme-btn" id="theme-toggle-btn" type="button">Dark mode</button>
+        <span class="name-badge" id="who-badge"></span>
+        <button class="linklike" id="admin-toggle-btn">Admin</button>
+        <button class="linklike" id="logout-btn">Sign out</button>
+      </div>
+    </div>
+    <p class="share-note">Shared live workspace — changes are saved to the team database and sync across logged-in browsers.</p>
+
+    <div class="tabbar" id="tabbar"></div>
+    <div id="tab-content"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<datalist id="people-list"></datalist>
+
+<script>
+(function(){
+  // Shared team data lives in normalized Render Postgres tables; device-only preferences stay local.
+  var storage = {
+    async get(key, shared) {
+      if(shared && key === 'handover-data') {
+        var response = await fetch('/api/data', { cache:'no-store' });
+        if(!response.ok) throw new Error('Could not load shared data');
+        var payload = await response.json();
+        return { value: JSON.stringify(payload.data || {}) };
+      }
+      try {
+        var val = localStorage.getItem(key);
+        return val !== null ? { value: val } : null;
+      } catch(e) { return null; }
+    },
+    async set(key, value, shared) {
+      if(shared) throw new Error('Shared writes must use record-level sync.');
+      try { localStorage.setItem(key, value); } catch(e) {}
+    }
+  };
+
+  var data = { settings:{ teamPasscode:null, adminPasscode:null, dueReminderDays:1, notifyAdminsAllActions:true, adminPeople:[] }, people: [], projects: [], actionItems: [], monthlyGoals: [], notifications: [] };
+  var session = { loggedIn:false, isAdmin:false, name:'' };
+  var currentTab = 'log';
+  var selectedId = null;
+  var pendingTags = [];
+  var pendingLinks = [];
+  var logQuery = '';
+  var actionFilter = 'all';
+  var editingEntryId = null;
+  var saveStateTimer = null;
+  var lastSyncedData = null;
+  var saveInProgress = false;
+
+  function cloneData(value){ return JSON.parse(JSON.stringify(value)); }
+  function sameValue(a,b){ return JSON.stringify(a)===JSON.stringify(b); }
+  function indexById(items){ var m={}; (items||[]).forEach(function(x){ if(x&&x.id)m[x.id]=x; }); return m; }
+  function ensureGoalUpdateIds(state){
+    (state.monthlyGoals||[]).forEach(function(g){
+      if(!Array.isArray(g.updates)) g.updates=[];
+      g.updates.forEach(function(u){ if(!u.id) u.id=uid(); });
+    });
+  }
+  function flattenEntries(state){
+    var out=[]; (state.projects||[]).forEach(function(p){ (p.entries||[]).forEach(function(e){ var x=cloneData(e); x.projectId=p.id; out.push(x); }); }); return out;
+  }
+  function flattenGoalUpdates(state){
+    var out=[]; (state.monthlyGoals||[]).forEach(function(g){ (g.updates||[]).forEach(function(u){ var x=cloneData(u); x.goalId=g.id; out.push(x); }); }); return out;
+  }
+  function projectRecord(p){ return {id:p.id,name:p.name,milestone:p.milestone||'',estimatedTime:p.estimatedTime||'',finishDate:p.finishDate||null,createdBy:p.createdBy||null,createdAt:p.createdAt,updatedAt:p.updatedAt}; }
+  function goalRecord(g){ return {id:g.id,month:g.month||'',text:g.text,owner:g.owner||'',status:g.status||'notstarted',createdBy:g.createdBy||'',createdAt:g.createdAt,recurring:!!g.recurring,recurrenceId:g.recurrenceId||null,remindDay:g.remindDay||1}; }
+  function diffRecords(before, after, mapper){
+    var b=indexById((before||[]).map(mapper||function(x){return x;}));
+    var a=indexById((after||[]).map(mapper||function(x){return x;}));
+    var upsert=[], del=[];
+    Object.keys(a).forEach(function(id){ if(!b[id] || !sameValue(b[id],a[id])) upsert.push(a[id]); });
+    Object.keys(b).forEach(function(id){ if(!a[id]) del.push(id); });
+    return {upsert:upsert,del:del};
+  }
+  function buildChanges(before, after){
+    before=before||{settings:{},people:[],projects:[],actionItems:[],monthlyGoals:[],notifications:[]};
+    var projects=diffRecords(before.projects,after.projects,projectRecord);
+    var entries=diffRecords(flattenEntries(before),flattenEntries(after));
+    var actions=diffRecords(before.actionItems,after.actionItems);
+    var goals=diffRecords(before.monthlyGoals,after.monthlyGoals,goalRecord);
+    var goalUpdates=diffRecords(flattenGoalUpdates(before),flattenGoalUpdates(after));
+    var notices=diffRecords(before.notifications,after.notifications);
+    var oldPeople={}; (before.people||[]).forEach(function(n){oldPeople[n]=true;});
+    var peopleUpsert=(after.people||[]).filter(function(n){return !oldPeople[n];});
+    return {
+      settings: sameValue(before.settings||{},after.settings||{}) ? null : cloneData(after.settings||{}),
+      peopleUpsert:peopleUpsert,
+      projectsUpsert:projects.upsert, projectsDelete:projects.del,
+      entriesUpsert:entries.upsert, entriesDelete:entries.del,
+      actionsUpsert:actions.upsert, actionsDelete:actions.del,
+      goalsUpsert:goals.upsert, goalsDelete:goals.del,
+      goalUpdatesUpsert:goalUpdates.upsert, goalUpdatesDelete:goalUpdates.del,
+      notificationsUpsert:notices.upsert, notificationsDelete:notices.del
+    };
+  }
+  function hasChanges(c){
+    if(c.settings) return true;
+    return ['peopleUpsert','projectsUpsert','projectsDelete','entriesUpsert','entriesDelete','actionsUpsert','actionsDelete','goalsUpsert','goalsDelete','goalUpdatesUpsert','goalUpdatesDelete','notificationsUpsert','notificationsDelete']
+      .some(function(k){return c[k]&&c[k].length;});
+  }
+  function normalizeState(parsed){
+    var out=Object.assign({ settings:{teamPasscode:null,adminPasscode:null,dueReminderDays:1,notifyAdminsAllActions:true,adminPeople:[]}, people:[], projects:[], actionItems:[], monthlyGoals:[], notifications:[] }, parsed||{});
+    if(!out.settings) out.settings={teamPasscode:null,adminPasscode:null,dueReminderDays:1,notifyAdminsAllActions:true,adminPeople:[]};
+    if(out.settings.dueReminderDays==null) out.settings.dueReminderDays=1;
+    if(out.settings.notifyAdminsAllActions==null) out.settings.notifyAdminsAllActions=true;
+    if(!Array.isArray(out.settings.adminPeople)) out.settings.adminPeople=[];
+    if(!Array.isArray(out.people)) out.people=[];
+    if(!Array.isArray(out.projects)) out.projects=[];
+    if(!Array.isArray(out.actionItems)) out.actionItems=[];
+    if(!Array.isArray(out.monthlyGoals)) out.monthlyGoals=[];
+    if(!Array.isArray(out.notifications)) out.notifications=[];
+    ensureGoalUpdateIds(out);
+    return out;
+  }
+
+  function setSaveState(label){
+    var el=document.getElementById('save-state');
+    if(el) el.textContent=label;
+  }
+  function markSaving(){ setSaveState('Saving...'); }
+  function markSaved(){
+    setSaveState('Saved ' + new Date().toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}));
+    clearTimeout(saveStateTimer);
+    saveStateTimer=setTimeout(function(){ setSaveState('Saved'); }, 5000);
+  }
+  function draftKey(){ return selectedId ? 'handover-draft-' + selectedId : null; }
+  function saveDraft(){
+    var key=draftKey(); if(!key || editingEntryId) return;
+    var d=document.getElementById('ef-done'), pen=document.getElementById('ef-pending'), date=document.getElementById('ef-date');
+    if(!d || !pen) return;
+    try{ localStorage.setItem(key, JSON.stringify({done:d.value,pending:pen.value,date:date?date.value:'',tags:pendingTags,links:pendingLinks})); }catch(e){}
+  }
+  function clearDraft(){ var key=draftKey(); if(key){ try{ localStorage.removeItem(key); }catch(e){} } }
+
+  function showToast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    setTimeout(function(){ t.style.display = 'none'; }, 2500);
+  }
+
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function fmtDate(ts){ var d=new Date(ts); return d.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}); }
+  function fmtDateTime(ts){ var d=new Date(ts); return d.toLocaleDateString(undefined,{month:'short',day:'numeric'}) + ' · ' + d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'}); }
+  function esc(s){ var div=document.createElement('div'); div.textContent = s==null?'':s; return div.innerHTML; }
+  function safeUrl(raw){
+    var u=(raw||'').trim();
+    if(!u) return null;
+    if(!/^https?:\/\//i.test(u)) u='https://'+u;
+    if(/\s/.test(u)) return null;
+    try{ new URL(u); }catch(e){ return null; }
+    return u;
+  }
+  function hostLabel(url){ try{ return new URL(url).hostname.replace(/^www\./,''); }catch(e){ return url; } }
+  function monthLabel(m){
+    if(!m) return 'No month set';
+    var parts=m.split('-'); var d=new Date(parseInt(parts[0],10), parseInt(parts[1],10)-1, 1);
+    return d.toLocaleDateString(undefined,{year:'numeric',month:'long'});
+  }
+  function addPerson(name){
+    if(name && data.people.indexOf(name)===-1) data.people.push(name);
+  }
+
+  function todayIso(){ return new Date().toISOString().slice(0,10); }
+  function currentMonthIso(){ return new Date().toISOString().slice(0,7); }
+  function unreadFor(name){ return data.notifications.filter(function(n){ return n.to===name && !n.read; }); }
+  function notificationExists(key){ return !!key && data.notifications.some(function(n){ return n.key===key; }); }
+  function pushNotification(to, type, text, key){
+    if(!to || !text || notificationExists(key)) return;
+    var n={id:uid(),to:to,type:type||'Update',text:text,key:key||null,createdAt:Date.now(),read:false};
+    data.notifications.push(n);
+    if(session.loggedIn && session.name===to){
+      showToast(text);
+      try{
+        if(data.settings.desktopAlerts!==false && window.Notification && Notification.permission==='granted'){
+          new Notification('Customer Delight Handover', {body:text});
+        }
+      }catch(e){}
+    }
+  }
+  function notifyAdmins(type,text,keyPrefix){
+    if(data.settings.notifyAdminsAllActions===false) return;
+    (data.settings.adminPeople||[]).forEach(function(name){
+      pushNotification(name,type,text,keyPrefix?keyPrefix+'-'+name:null);
+    });
+  }
+  function notifyGoalPeople(g,type,text,keyPrefix){
+    var names=[];
+    if(g.owner) names.push(g.owner);
+    if(g.createdBy && names.indexOf(g.createdBy)===-1) names.push(g.createdBy);
+    names.forEach(function(name){ pushNotification(name,type,text,keyPrefix?keyPrefix+'-'+name:null); });
+  }
+  function ensureRecurringGoals(){
+    var month=currentMonthIso();
+    var changed=false;
+    data.monthlyGoals.forEach(function(g){
+      if(g.recurring && !g.recurrenceId){ g.recurrenceId=g.id; changed=true; }
+      if(!Array.isArray(g.updates)){ g.updates=[]; changed=true; }
+    });
+    var recurrenceIds=[];
+    data.monthlyGoals.forEach(function(g){ if(g.recurring && g.recurrenceId && recurrenceIds.indexOf(g.recurrenceId)===-1) recurrenceIds.push(g.recurrenceId); });
+    recurrenceIds.forEach(function(rid){
+      var group=data.monthlyGoals.filter(function(g){ return g.recurring && g.recurrenceId===rid; }).sort(function(a,b){ return (b.month||'').localeCompare(a.month||''); });
+      if(!group.length || group.some(function(g){ return g.month===month; })) return;
+      var src=group[0];
+      if(src.month && src.month>month) return;
+      data.monthlyGoals.push({id:uid(),month:month,text:src.text,owner:src.owner||'',status:'notstarted',createdBy:src.createdBy,createdAt:Date.now(),recurring:true,recurrenceId:rid,remindDay:src.remindDay||1,updates:[]});
+      changed=true;
+    });
+    return changed;
+  }
+  function checkDueAlerts(){
+    var now=new Date(); now.setHours(0,0,0,0);
+    var reminderDays=parseInt(data.settings.dueReminderDays,10); if(isNaN(reminderDays)) reminderDays=1;
+    data.actionItems.forEach(function(a){
+      if(a.status==='done' || !a.dueDate) return;
+      var due=new Date(a.dueDate+'T00:00:00');
+      var diff=Math.ceil((due-now)/86400000);
+      if(diff<=reminderDays){
+        var when=diff<0?'overdue':(diff===0?'due today':'due in '+diff+' day'+(diff===1?'':'s'));
+        var targets=[]; if(a.assignee) targets.push(a.assignee); if(a.createdBy && targets.indexOf(a.createdBy)===-1) targets.push(a.createdBy);
+        targets.forEach(function(name){ pushNotification(name,'Action alert','Action "'+a.text+'" is '+when+'.','action-due-'+a.id+'-'+todayIso()+'-'+name); });
+      }
+    });
+    var day=new Date().getDate(), month=currentMonthIso();
+    data.monthlyGoals.forEach(function(g){
+      if(g.status==='done' || g.month!==month) return;
+      var remind=parseInt(g.remindDay,10)||1;
+      if(day>=remind){
+        notifyGoalPeople(g,'Goal reminder','Monthly goal is ready for an update: "'+g.text+'"','goal-reminder-'+g.id+'-'+month);
+      }
+    });
+  }
+  async function enableDesktopAlerts(){
+    if(!window.Notification){ showToast('Desktop notifications are not supported in this browser.'); return; }
+    try{
+      var perm=await Notification.requestPermission();
+      data.settings.desktopAlerts=(perm==='granted');
+      await save();
+      showToast(perm==='granted'?'Desktop alerts enabled.':'Desktop alerts were not enabled.');
+    }catch(e){ showToast('Could not enable desktop alerts.'); }
+  }
+
+  async function save(){
+    if(saveInProgress) return;
+    ensureGoalUpdateIds(data);
+    var changes=buildChanges(lastSyncedData,data);
+    if(!hasChanges(changes)){ markSaved(); return; }
+    markSaving(); saveInProgress=true;
+    try{
+      var response=await fetch('/api/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({changes:changes})});
+      if(!response.ok) throw new Error('Could not sync shared changes');
+      var payload=await response.json();
+      data=normalizeState(payload.data||data);
+      lastSyncedData=cloneData(data);
+      markSaved();
+    } catch(e){ console.error('save failed', e); setSaveState('Save failed'); }
+    finally{ saveInProgress=false; }
+  }
+  async function loadData(){
+    try{
+      var res = await storage.get('handover-data', true);
+      if(res && res.value) data=normalizeState(JSON.parse(res.value));
+    }catch(e){ console.error('load failed',e); data=normalizeState(data); }
+    lastSyncedData=cloneData(data);
+    if(data.projects.length && !selectedId){ selectedId = data.projects[0].id; }
+    if(ensureRecurringGoals()) await save();
+  }
+  async function loadRememberedName(){
+    try{
+      var name = await storage.get('handover-my-name', false);
+      if(name && name.value) return name.value;
+    }catch(e){}
+    return '';
+  }
+
+  // ---------------- LOGIN ----------------
+  async function renderLogin(){
+    var slot = document.getElementById('login-slot');
+    var hasPasscode = !!data.settings.teamPasscode;
+    var rememberedName = await loadRememberedName();
+    slot.innerHTML =
+      '<div class="login-screen">' +
+        '<h1>Customer Delight Handover</h1>' +
+        '<p class="sub">' + (hasPasscode ? 'Enter your name and the team passcode to continue.' : 'First time here — pick a team passcode. Anyone with this passcode can log entries.') + '</p>' +
+        '<div class="frow"><label>Your name</label><input id="login-name" type="text" list="people-list" maxlength="30" value="' + esc(rememberedName) + '"></div>' +
+        '<div class="frow"><label>' + (hasPasscode ? 'Team passcode' : 'Create team passcode') + '</label><input id="login-pass" type="password" maxlength="40"></div>' +
+        (hasPasscode ? '' : '<div class="frow"><label>Confirm passcode</label><input id="login-pass2" type="password" maxlength="40"></div>') +
+        '<div id="login-error" class="login-err" style="display:none;"></div>' +
+        '<div class="form-actions"><button class="primary" id="login-submit" style="width:100%;">' + (hasPasscode ? 'Enter' : 'Set passcode & continue') + '</button></div>' +
+        '<p class="login-note">This is a shared passcode, not a personal account — it keeps casual visitors out but isn\'t high-security. Don\'t log sensitive secrets here.</p>' +
+      '</div>';
+    refreshPeopleList();
+
+    document.getElementById('login-submit').addEventListener('click', async function(){
+      var name = document.getElementById('login-name').value.trim();
+      var pass = document.getElementById('login-pass').value;
+      var err = document.getElementById('login-error');
+      err.style.display = 'none';
+      if(!name){ err.textContent = 'Enter your name.'; err.style.display='block'; return; }
+      if(!pass){ err.textContent = 'Enter a passcode.'; err.style.display='block'; return; }
+      if(!hasPasscode){
+        var pass2 = document.getElementById('login-pass2').value;
+        if(pass !== pass2){ err.textContent = "Passcodes don't match."; err.style.display='block'; return; }
+        data.settings.teamPasscode = pass;
+        addPerson(name);
+        await save();
+      } else {
+        if(pass !== data.settings.teamPasscode){ err.textContent = 'Wrong passcode.'; err.style.display='block'; return; }
+        addPerson(name);
+        await save();
+      }
+      session.loggedIn = true;
+      session.name = name;
+      try{ await storage.set('handover-my-name', name, false); }catch(e){}
+      document.getElementById('who-badge').textContent = name;
+      document.getElementById('login-slot').innerHTML = '';
+      document.getElementById('app-root').style.display = 'block';
+      checkDueAlerts();
+      await save();
+      renderTabs();
+      renderTab();
+      var unread=unreadFor(session.name).length;
+      if(unread) showToast('You have ' + unread + ' unread notification' + (unread===1?'':'s') + '.');
+    });
+  }
+
+  document.getElementById('logout-btn').addEventListener('click', function(){
+    session.loggedIn = false;
+    session.isAdmin = false;
+    session.name = '';
+    currentTab = 'log';
+    document.getElementById('app-root').style.display = 'none';
+    renderLogin();
+  });
+
+  function applyTheme(mode){
+    document.body.classList.toggle('dark', mode==='dark');
+    var btn=document.getElementById('theme-toggle-btn');
+    if(btn) btn.textContent = mode==='dark' ? 'Light mode' : 'Dark mode';
+    try{ localStorage.setItem('handover-theme', mode); }catch(e){}
+  }
+  document.getElementById('theme-toggle-btn').addEventListener('click', function(){
+    applyTheme(document.body.classList.contains('dark') ? 'light' : 'dark');
+  });
+  try{ applyTheme(localStorage.getItem('handover-theme') || 'light'); }catch(e){ applyTheme('light'); }
+
+  document.getElementById('admin-toggle-btn').addEventListener('click', function(){
+    if(session.isAdmin){ currentTab = 'admin'; renderTabs(); renderTab(); return; }
+    var hasAdminPass = !!data.settings.adminPasscode;
+    var pass = prompt(hasAdminPass ? 'Enter the admin passcode:' : 'No admin passcode set yet. Create one now:');
+    if(pass === null) return;
+    if(!hasAdminPass){
+      if(!pass.trim()){ return; }
+      data.settings.adminPasscode = pass;
+      save();
+      session.isAdmin = true;
+      alert('Admin passcode set. Share it only with people who should see the admin view.');
+    } else {
+      if(pass !== data.settings.adminPasscode){ alert('Wrong admin passcode.'); return; }
+      session.isAdmin = true;
+    }
+    if(data.settings.adminPeople.indexOf(session.name)===-1){ data.settings.adminPeople.push(session.name); save(); }
+    currentTab = 'admin';
+    renderTabs();
+    renderTab();
+  });
+
+  // ---------------- TABS ----------------
+  function renderTabs(){
+    var bar = document.getElementById('tabbar');
+    var tabs = [
+      { id:'log', label:'Log' },
+      { id:'actions', label:'Action items' },
+      { id:'goals', label:'Monthly goals' },
+      { id:'notifications', label:'Notifications' + (unreadFor(session.name).length ? ' ('+unreadFor(session.name).length+')' : '') }
+    ];
+    if(session.isAdmin) tabs.push({ id:'admin', label:'Admin' });
+    bar.innerHTML = tabs.map(function(t){
+      return '<button class="tab-btn' + (currentTab===t.id?' active':'') + '" data-tab="' + t.id + '">' + t.label + '</button>';
+    }).join('');
+    bar.querySelectorAll('[data-tab]').forEach(function(btn){
+      btn.addEventListener('click', function(){ currentTab = btn.getAttribute('data-tab'); renderTabs(); renderTab(); });
+    });
+  }
+
+  function renderTab(){
+    var host = document.getElementById('tab-content');
+    if(currentTab === 'log'){ host.innerHTML = logTabSkeleton(); wireLogTab(); }
+    else if(currentTab === 'actions'){ host.innerHTML = actionsTabHtml(); wireActionsTab(); }
+    else if(currentTab === 'goals'){ ensureRecurringGoals(); checkDueAlerts(); host.innerHTML = goalsTabHtml(); wireGoalsTab(); }
+    else if(currentTab === 'notifications'){ host.innerHTML = notificationsTabHtml(); wireNotificationsTab(); }
+    else if(currentTab === 'admin'){ host.innerHTML = adminTabHtml(); wireAdminTab(); }
+    refreshPeopleList();
+  }
+
+  function refreshPeopleList(){
+    var dl = document.getElementById('people-list');
+    dl.innerHTML = data.people.slice().sort().map(function(n){ return '<option value="'+esc(n)+'">'; }).join('');
+  }
+
+  // ---------------- LOG TAB ----------------
+  function logTabSkeleton(){
+    return '<div class="layout">' +
+      '<div class="panel panel-pad" id="sidebar">' +
+        '<div class="side-head"><h2>Projects</h2><button class="icon-btn" id="new-proj-btn" title="New project" aria-label="New project">+</button></div>' +
+        '<div id="proj-list"></div>' +
+        '<div id="new-proj-form-slot"></div>' +
+      '</div>' +
+      '<div class="panel" id="main-panel">' +
+        '<div class="main-empty" id="main-empty"><h2>No project selected</h2><p>Create a project or milestone on the left to start logging handovers.</p></div>' +
+        '<div id="proj-detail" style="display:none;"></div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function project(id){ return data.projects.find(function(p){ return p.id===id; }); }
+
+  function wireLogTab(){
+    renderSidebar();
+    renderMainLog();
+    document.getElementById('new-proj-btn').addEventListener('click', function(){
+      var slot = document.getElementById('new-proj-form-slot');
+      if(slot.childElementCount){ slot.innerHTML=''; return; }
+      slot.innerHTML =
+        '<div class="new-proj-form">' +
+          '<input id="np-name" type="text" placeholder="Project name" maxlength="60">' +
+          '<input id="np-milestone" type="text" placeholder="Milestone / phase (optional)" maxlength="60">' +
+          '<input id="np-estimated-time" type="text" placeholder="Estimated time (e.g. 3 days, 2 weeks)" maxlength="40">' +
+          '<input id="np-finish-date" type="date" title="Estimated finish date">' +
+          '<div class="form-actions"><button class="ghost" id="np-cancel">Cancel</button><button class="primary" id="np-save">Add project</button></div>' +
+        '</div>';
+      document.getElementById('np-cancel').addEventListener('click', function(){ slot.innerHTML=''; });
+      document.getElementById('np-save').addEventListener('click', async function(){
+        var name = document.getElementById('np-name').value.trim();
+        if(!name) return;
+        var milestone = document.getElementById('np-milestone').value.trim();
+        var estimatedTime = document.getElementById('np-estimated-time').value.trim();
+        var finishDate = document.getElementById('np-finish-date').value;
+        var p = { id: uid(), name:name, milestone:milestone, estimatedTime:estimatedTime, finishDate:finishDate||null, createdBy:session.name, createdAt:Date.now(), updatedAt:Date.now(), entries:[] };
+        data.projects.push(p);
+        selectedId = p.id;
+        slot.innerHTML = '';
+        await save();
+        renderTab();
+      });
+      document.getElementById('np-name').focus();
+    });
+  }
+
+  function renderSidebar(){
+    var list = document.getElementById('proj-list');
+    if(!data.projects.length){ list.innerHTML = '<div class="empty-side">Nothing tracked yet. Add your first project or milestone.</div>'; return; }
+    list.innerHTML = '';
+    data.projects.slice().sort(function(a,b){ return b.updatedAt-a.updatedAt; }).forEach(function(p){
+      var last = p.entries.slice().sort(function(a,b){return b.date-a.date;})[0];
+      var div = document.createElement('div');
+      div.className = 'proj-item' + (p.id===selectedId?' active':'');
+      div.innerHTML = '<p class="proj-name">' + esc(p.name) + '</p>' +
+        '<div class="proj-meta">' + esc(p.milestone || 'No milestone set') + '</div>' +
+        '<div class="proj-meta">' + (p.estimatedTime ? 'Est. ' + esc(p.estimatedTime) : 'No time estimate') + (p.finishDate ? ' · finish ' + fmtDate(new Date(p.finishDate+'T12:00:00').getTime()) : '') + '</div>' +
+        '<div class="proj-meta">' + p.entries.length + ' ' + (p.entries.length===1?'entry':'entries') + (last?' · last '+fmtDate(last.date):'') + '</div>';
+      div.addEventListener('click', function(){ selectedId=p.id; pendingLinks=[]; pendingTags=[]; editingEntryId=null; renderTab(); });
+      list.appendChild(div);
+    });
+  }
+
+  function renderMainLog(){
+    var empty = document.getElementById('main-empty');
+    var detail = document.getElementById('proj-detail');
+    var p = project(selectedId);
+    if(!p){ empty.style.display='block'; detail.style.display='none'; return; }
+    empty.style.display='none'; detail.style.display='block';
+
+    var html = '<div class="proj-header"><div class="proj-title-row">' +
+      '<div><h2>' + esc(p.name) + '</h2><div class="proj-sub">' + (p.milestone?esc(p.milestone):'No milestone set') + ' · started ' + fmtDate(p.createdAt) + '</div>' +
+      '<div class="proj-sub">Estimated time: <strong>' + esc(p.estimatedTime || 'Not set') + '</strong> · Estimated finish: <strong>' + (p.finishDate ? fmtDate(new Date(p.finishDate+'T12:00:00').getTime()) : 'Not set') + '</strong></div></div>' +
+      '<div class="header-actions">' +
+        '<button class="ghost" id="edit-proj-btn">Edit project</button>' +
+        '<button class="ghost" id="copy-summary-btn" title="Copy clean Markdown summary for Slack or email">Copy Summary</button>' +
+        '<button class="del-link" id="del-proj">Delete project</button>' +
+      '</div></div></div>';
+
+    html += '<div class="section">';
+    html += '<div class="entry-form">' +
+      '<div class="frow"><label>Date</label><input id="ef-date" type="date"></div>' +
+      '<div class="frow"><label>What was done</label><textarea id="ef-done" placeholder="What got done today…"></textarea></div>' +
+      '<div class="frow"><label>What\'s yet to be done</label><textarea id="ef-pending" placeholder="What\'s still open…"></textarea></div>' +
+      '<div class="frow"><label>Tag people</label><input id="ef-tag-input" type="text" list="people-list" placeholder="Type a name and press Enter"><div class="chip-row" id="ef-tag-chips"></div></div>' +
+      '<div class="frow"><label>Links</label><div class="link-add-row"><input id="ef-link-input" type="text" placeholder="Paste a link and press Enter"><button class="ghost" id="ef-link-add" type="button">Add</button></div><div class="chip-row" id="ef-link-chips"></div></div>' +
+      '<div class="form-actions">' +
+        (editingEntryId ? '<button class="ghost" id="ef-cancel-edit">Cancel Edit</button>' : '') +
+        '<button class="primary" id="ef-save">Save</button>' +
+      '</div></div>';
+
+    html += '<div class="section-head"><h3>Log</h3></div>';
+    html += '<div class="filter-bar"><input id="log-search" type="text" placeholder="Filter log entries by text or @tag..." value="' + esc(logQuery) + '"></div>';
+
+    var filteredEntries = p.entries.slice().sort(function(a,b){return b.date-a.date;});
+    if(logQuery.trim()){
+      var q = logQuery.toLowerCase();
+      filteredEntries = filteredEntries.filter(function(e){
+        return (e.done||'').toLowerCase().includes(q) ||
+               (e.pending||'').toLowerCase().includes(q) ||
+               (e.author||'').toLowerCase().includes(q) ||
+               (e.tags||[]).some(function(t){ return ('@'+t.toLowerCase()).includes(q) || t.toLowerCase().includes(q); });
+      });
+    }
+
+    if(filteredEntries.length){
+      html += '<div class="table-wrap"><table class="log"><thead><tr><th>Date</th><th>Done / yet to be done</th><th>By</th><th>Actions</th></tr></thead><tbody>';
+      filteredEntries.forEach(function(e){
+        var tagsHtml = (e.tags&&e.tags.length) ? '<div class="entry-tags">' + e.tags.map(function(t){return '<span class="tag-pill">@'+esc(t)+'</span>';}).join('') + '</div>' : '';
+        var linksHtml = (e.links&&e.links.length) ? '<div class="entry-links">' + e.links.map(function(l){return '<a href="'+esc(l)+'" target="_blank" rel="noopener noreferrer">'+esc(hostLabel(l))+'</a>';}).join('') + '</div>' : '';
+        html += '<tr><td class="date-cell">' + fmtDate(e.date) + '</td>' +
+          '<td>' + (e.done?esc(e.done):'') + (e.pending?'<div style="margin-top:6px;"><span class="pending-tag">Yet to be done</span><div>'+esc(e.pending)+'</div></div>':'') + tagsHtml + linksHtml + '</td>' +
+          '<td class="who-cell">' + esc(e.author) + '</td>' +
+          '<td style="white-space:nowrap;">' +
+            '<button class="row-action-btn" data-edit-entry="' + e.id + '">Edit</button>' +
+            '<button class="row-action-btn del" data-del-entry="' + e.id + '" aria-label="Remove entry">×</button>' +
+          '</td></tr>';
+      });
+      html += '</tbody></table></div>';
+    } else {
+      html += '<p style="color:var(--muted);font-size:13.5px;margin:0;">No matching log entries found.</p>';
+    }
+    html += '</div>';
+
+    detail.innerHTML = html;
+    document.getElementById('ef-date').value = new Date().toISOString().slice(0,10);
+
+    // Populate form if editing
+    if(editingEntryId) {
+      var entryToEdit = p.entries.find(function(x){ return x.id === editingEntryId; });
+      if(entryToEdit) {
+        document.getElementById('ef-date').value = new Date(entryToEdit.date).toISOString().slice(0,10);
+        document.getElementById('ef-done').value = entryToEdit.done || '';
+        document.getElementById('ef-pending').value = entryToEdit.pending || '';
+        pendingTags = (entryToEdit.tags || []).slice();
+        pendingLinks = (entryToEdit.links || []).slice();
+      }
+    }
+
+    if(!editingEntryId){
+      try{
+        var rawDraft=localStorage.getItem(draftKey());
+        if(rawDraft){
+          var dr=JSON.parse(rawDraft);
+          if(dr.done) document.getElementById('ef-done').value=dr.done;
+          if(dr.pending) document.getElementById('ef-pending').value=dr.pending;
+          if(dr.date) document.getElementById('ef-date').value=dr.date;
+          if(Array.isArray(dr.tags)) pendingTags=dr.tags;
+          if(Array.isArray(dr.links)) pendingLinks=dr.links;
+        }
+      }catch(e){}
+    }
+    renderPendingChips();
+    wireLogEntryForm(p);
+  }
+
+  function renderPendingChips(){
+    var tagChips = document.getElementById('ef-tag-chips');
+    var linkChips = document.getElementById('ef-link-chips');
+    if(!tagChips || !linkChips) return;
+    tagChips.innerHTML = pendingTags.map(function(t,i){ return '<span class="chip">@'+esc(t)+'<button data-rm-tag="'+i+'" aria-label="Remove tag">×</button></span>'; }).join('');
+    linkChips.innerHTML = pendingLinks.map(function(l,i){ return '<span class="chip link-chip">'+esc(hostLabel(l))+'<button data-rm-link="'+i+'" aria-label="Remove link">×</button></span>'; }).join('');
+    tagChips.querySelectorAll('[data-rm-tag]').forEach(function(btn){ btn.addEventListener('click', function(){ pendingTags.splice(parseInt(btn.getAttribute('data-rm-tag'),10),1); renderPendingChips(); }); });
+    linkChips.querySelectorAll('[data-rm-link]').forEach(function(btn){ btn.addEventListener('click', function(){ pendingLinks.splice(parseInt(btn.getAttribute('data-rm-link'),10),1); renderPendingChips(); }); });
+  }
+
+  function wireLogEntryForm(p){
+    document.getElementById('edit-proj-btn').addEventListener('click', async function(){
+      var newName=prompt('Project name:', p.name);
+      if(newName===null) return;
+      newName=newName.trim(); if(!newName) return;
+      var newMilestone=prompt('Milestone / phase:', p.milestone||'');
+      if(newMilestone===null) return;
+      var newEstimatedTime=prompt('Estimated time (for example: 3 days or 2 weeks):', p.estimatedTime||'');
+      if(newEstimatedTime===null) return;
+      var newFinishDate=prompt('Estimated finish date (YYYY-MM-DD):', p.finishDate||'');
+      if(newFinishDate===null) return;
+      newFinishDate=newFinishDate.trim();
+      if(newFinishDate && !/^\d{4}-\d{2}-\d{2}$/.test(newFinishDate)){ alert('Use YYYY-MM-DD for the estimated finish date.'); return; }
+      p.name=newName; p.milestone=newMilestone.trim(); p.estimatedTime=newEstimatedTime.trim(); p.finishDate=newFinishDate||null; p.updatedAt=Date.now();
+      await save(); renderTab(); showToast('Project updated.');
+    });
+    document.getElementById('del-proj').addEventListener('click', async function(){
+      if(!confirm('Delete "' + p.name + '" and its whole log? This cannot be undone.')) return;
+      data.projects = data.projects.filter(function(x){ return x.id!==p.id; });
+      selectedId = data.projects.length ? data.projects[0].id : null;
+      await save();
+      renderTab();
+    });
+
+    document.getElementById('copy-summary-btn').addEventListener('click', function(){
+      if(!p.entries.length) { showToast('No entries to copy.'); return; }
+      var summary = '*Handover Summary - ' + p.name + '*\n';
+      if(p.estimatedTime) summary += 'Estimated time: ' + p.estimatedTime + '\n';
+      if(p.finishDate) summary += 'Estimated finish: ' + fmtDate(new Date(p.finishDate+'T12:00:00').getTime()) + '\n';
+      summary += '\n';
+      p.entries.slice().sort(function(a,b){return b.date-a.date;}).slice(0, 10).forEach(function(e){
+        summary += '📅 *' + fmtDate(e.date) + '* (by ' + e.author + ')\n';
+        if(e.done) summary += '• Done: ' + e.done + '\n';
+        if(e.pending) summary += '• Open: ' + e.pending + '\n';
+        summary += '\n';
+      });
+      navigator.clipboard.writeText(summary.trim()).then(function(){
+        showToast('Customer Delight Handover summary copied to clipboard!');
+      });
+    });
+
+    var searchInput = document.getElementById('log-search');
+    if(searchInput) {
+      searchInput.addEventListener('input', function(){
+        logQuery = searchInput.value;
+        renderMainLog();
+      });
+    }
+
+    ['ef-done','ef-pending','ef-date'].forEach(function(id){ var el=document.getElementById(id); if(el) el.addEventListener('input', saveDraft); });
+    var tagInput = document.getElementById('ef-tag-input');
+    tagInput.addEventListener('keydown', function(ev){
+      if(ev.key==='Enter'){ ev.preventDefault(); var v=tagInput.value.trim(); if(v && pendingTags.indexOf(v)===-1) pendingTags.push(v); tagInput.value=''; renderPendingChips(); saveDraft(); }
+    });
+    var linkInput = document.getElementById('ef-link-input');
+    function tryAddLink(){ var u=safeUrl(linkInput.value); if(u && pendingLinks.indexOf(u)===-1) pendingLinks.push(u); linkInput.value=''; renderPendingChips(); saveDraft(); }
+    document.getElementById('ef-link-add').addEventListener('click', tryAddLink);
+    linkInput.addEventListener('keydown', function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); tryAddLink(); } });
+
+    var cancelBtn = document.getElementById('ef-cancel-edit');
+    if(cancelBtn){
+      cancelBtn.addEventListener('click', function(){
+        editingEntryId = null;
+        pendingTags = []; pendingLinks = [];
+        renderTab();
+      });
+    }
+
+    document.getElementById('ef-save').addEventListener('click', async function(){
+      var dateVal = document.getElementById('ef-date').value;
+      var done = document.getElementById('ef-done').value.trim();
+      var pending = document.getElementById('ef-pending').value.trim();
+      var tagVal = document.getElementById('ef-tag-input').value.trim();
+      if(tagVal && pendingTags.indexOf(tagVal)===-1) pendingTags.push(tagVal);
+      var linkVal = document.getElementById('ef-link-input').value.trim();
+      var lastLink = safeUrl(linkVal);
+      if(lastLink && pendingLinks.indexOf(lastLink)===-1) pendingLinks.push(lastLink);
+      if(!done && !pending) return;
+      var ts = dateVal ? new Date(dateVal+'T12:00:00').getTime() : Date.now();
+
+      if(editingEntryId) {
+        var existing = p.entries.find(function(x){ return x.id === editingEntryId; });
+        if(existing) {
+          existing.date = ts;
+          existing.done = done;
+          existing.pending = pending;
+          existing.tags = pendingTags.slice();
+          existing.links = pendingLinks.slice();
+        }
+        editingEntryId = null;
+      } else {
+        p.entries.push({ id:uid(), date:ts, done:done, pending:pending, author:session.name, tags:pendingTags.slice(), links:pendingLinks.slice() });
+      }
+
+      p.updatedAt = Date.now();
+      var tagsToNotify=pendingTags.slice();
+      pendingTags.forEach(addPerson);
+      tagsToNotify.forEach(function(name){
+        if(name!==session.name) pushNotification(name,'Tag',''+session.name+' tagged you in '+p.name+'.','tag-'+p.id+'-'+ts+'-'+name);
+      });
+      pendingTags = []; pendingLinks = [];
+      clearDraft();
+      await save();
+      renderTab();
+    });
+
+    document.querySelectorAll('[data-edit-entry]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        editingEntryId = btn.getAttribute('data-edit-entry');
+        renderMainLog();
+      });
+    });
+
+    document.querySelectorAll('[data-del-entry]').forEach(function(btn){
+      btn.addEventListener('click', async function(){
+        p.entries = p.entries.filter(function(x){ return x.id!==btn.getAttribute('data-del-entry'); });
+        p.updatedAt = Date.now();
+        await save();
+        renderTab();
+      });
+    });
+  }
+
+  // ---------------- ACTION ITEMS TAB ----------------
+  function actionsTabHtml(){
+    var html = '<div class="flat-panel">';
+    html += '<div class="entry-form">' +
+      '<div class="frow"><label>Action item</label><textarea id="ai-text" placeholder="What needs to happen…"></textarea></div>' +
+      '<div class="frow"><label>Assign to</label><input id="ai-assignee" type="text" list="people-list" placeholder="Who owns this"></div>' +
+      '<div class="frow"><label>Due date (optional)</label><input id="ai-due" type="date"></div>' +
+      '<div class="frow"><label>Link (optional)</label><input id="ai-link" type="text" placeholder="Paste a link"></div>' +
+      '<div class="form-actions"><button class="primary" id="ai-save">Add action item</button></div>' +
+      '</div>';
+
+    html += '<div class="sub-nav">' +
+      '<button class="sub-nav-btn '+(actionFilter==='all'?'active':'')+'" data-action-filter="all">All</button>' +
+      '<button class="sub-nav-btn '+(actionFilter==='open'?'active':'')+'" data-action-filter="open">Open</button>' +
+      '<button class="sub-nav-btn '+(actionFilter==='inprogress'?'active':'')+'" data-action-filter="inprogress">In Progress</button>' +
+      '<button class="sub-nav-btn '+(actionFilter==='done'?'active':'')+'" data-action-filter="done">Done</button>' +
+      '</div>';
+
+    var items = data.actionItems.slice().sort(function(a,b){
+      var aOpen = a.status!=='done', bOpen = b.status!=='done';
+      if(aOpen !== bOpen) return aOpen ? -1 : 1;
+      return (a.dueDate||'9999') < (b.dueDate||'9999') ? -1 : 1;
+    });
+
+    if(actionFilter !== 'all') {
+      items = items.filter(function(a){ return a.status === actionFilter; });
+    }
+
+    if(items.length){
+      html += '<table class="log"><thead><tr><th>Item</th><th>Assignee</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>';
+      items.forEach(function(a){
+        html += '<tr>' +
+          '<td>' + esc(a.text) + (a.link ? '<div class="entry-links"><a href="'+esc(a.link)+'" target="_blank" rel="noopener noreferrer">'+esc(hostLabel(a.link))+'</a></div>' : '') +
+            '<div class="entry-meta" style="font-size:11px;color:var(--muted);margin-top:4px;">added by ' + esc(a.createdBy) + '</div></td>' +
+          '<td class="who-cell">' + (a.assignee?esc(a.assignee):'—') + '</td>' +
+          '<td class="date-cell">' + (a.dueDate?fmtDate(new Date(a.dueDate+'T12:00:00').getTime()):'—') + '</td>' +
+          '<td><select class="status-pick" data-ai-status="' + a.id + '">' +
+            '<option value="open"'+(a.status==='open'?' selected':'')+'>Open</option>' +
+            '<option value="inprogress"'+(a.status==='inprogress'?' selected':'')+'>In progress</option>' +
+            '<option value="done"'+(a.status==='done'?' selected':'')+'>Done</option>' +
+          '</select></td>' +
+          '<td><button class="row-del" data-del-ai="' + a.id + '" aria-label="Remove item">×</button></td>' +
+          '</tr>';
+      });
+      html += '</tbody></table>';
+    } else {
+      html += '<p style="color:var(--muted);font-size:13.5px;margin:0;">No action items found.</p>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function wireActionsTab(){
+    document.querySelectorAll('[data-action-filter]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        actionFilter = btn.getAttribute('data-action-filter');
+        renderTab();
+      });
+    });
+
+    document.getElementById('ai-save').addEventListener('click', async function(){
+      var text = document.getElementById('ai-text').value.trim();
+      if(!text) return;
+      var assignee = document.getElementById('ai-assignee').value.trim();
+      var due = document.getElementById('ai-due').value;
+      var link = safeUrl(document.getElementById('ai-link').value);
+      var newAction={ id:uid(), text:text, assignee:assignee, dueDate:due||null, link:link, status:'open', createdBy:session.name, createdAt:Date.now() };
+      data.actionItems.push(newAction);
+      if(assignee){ addPerson(assignee); if(assignee!==session.name) pushNotification(assignee,'Action assigned',session.name+' assigned you: "'+text+'"','action-new-'+newAction.id+'-'+assignee); }
+      notifyAdmins('New action','New action added by '+session.name+': "'+text+'"','admin-action-'+newAction.id);
+      await save();
+      renderTab();
+    });
+    document.querySelectorAll('[data-ai-status]').forEach(function(sel){
+      sel.addEventListener('change', async function(){
+        var item = data.actionItems.find(function(x){ return x.id===sel.getAttribute('data-ai-status'); });
+        if(item){
+          item.status = sel.value;
+          var targets=[]; if(item.assignee) targets.push(item.assignee); if(item.createdBy && targets.indexOf(item.createdBy)===-1) targets.push(item.createdBy);
+          targets.forEach(function(name){ if(name!==session.name) pushNotification(name,'Action updated',session.name+' changed "'+item.text+'" to '+sel.options[sel.selectedIndex].text+'.','action-status-'+item.id+'-'+sel.value+'-'+Date.now()+'-'+name); });
+          await save(); renderTab();
+        }
+      });
+    });
+    document.querySelectorAll('[data-del-ai]').forEach(function(btn){
+      btn.addEventListener('click', async function(){
+        data.actionItems = data.actionItems.filter(function(x){ return x.id!==btn.getAttribute('data-del-ai'); });
+        await save();
+        renderTab();
+      });
+    });
+  }
+
+  // ---------------- MONTHLY GOALS TAB ----------------
+  function goalsTabHtml(){
+    var html = '<div class="flat-panel">';
+    var thisMonth = currentMonthIso();
+    html += '<div class="entry-form">' +
+      '<div class="frow"><label>Month</label><input id="mg-month" type="month" value="' + thisMonth + '"></div>' +
+      '<div class="frow"><label>Goal</label><textarea id="mg-text" placeholder="What are we aiming for this month…"></textarea></div>' +
+      '<div class="frow"><label>Owner (optional)</label><input id="mg-owner" type="text" list="people-list" placeholder="Who\'s driving this"></div>' +
+      '<label class="check-row"><input id="mg-recurring" type="checkbox"> Repeat this goal every month</label>' +
+      '<div class="frow"><label>Reminder day (1–28)</label><input id="mg-remind-day" type="number" min="1" max="28" value="1"></div>' +
+      '<div class="form-actions"><button class="primary" id="mg-save">Add goal</button></div>' +
+      '</div>';
+
+    var byMonth = {};
+    data.monthlyGoals.forEach(function(g){ var m=g.month||'No month set'; (byMonth[m]=byMonth[m]||[]).push(g); });
+    var months = Object.keys(byMonth).sort().reverse();
+    if(months.length){
+      months.forEach(function(m){
+        html += '<div class="month-group"><h4>' + monthLabel(m==='No month set'?null:m) + '</h4>';
+        byMonth[m].forEach(function(g){
+          var updates=(g.updates||[]).slice().sort(function(a,b){return b.at-a.at;});
+          html += '<div class="goal-card"><div class="goal-top">' +
+            '<span class="goal-text">' + esc(g.text) + (g.recurring?'<span class="recurring-badge">Monthly recurring</span>':'') + '</span>' +
+            '<select class="status-pick" data-mg-status="' + g.id + '">' +
+              '<option value="notstarted"'+(g.status==='notstarted'?' selected':'')+'>Not started</option>' +
+              '<option value="inprogress"'+(g.status==='inprogress'?' selected':'')+'>In progress</option>' +
+              '<option value="done"'+(g.status==='done'?' selected':'')+'>Done</option>' +
+            '</select>' +
+            '<button class="row-action-btn" data-edit-mg="' + g.id + '">Edit</button>' +
+            '<button class="row-del" data-del-mg="' + g.id + '" aria-label="Remove goal">×</button>' +
+            '</div>' +
+            '<div class="goal-meta">' + (g.owner?'owner: '+esc(g.owner)+' · ':'') + 'added by ' + esc(g.createdBy) + (g.recurring?' · reminder day '+(g.remindDay||1):'') + '</div>' +
+            '<div class="goal-updates">' + (updates.length?updates.slice(0,6).map(function(u){return '<div class="goal-update">'+esc(u.text)+' <small>— '+esc(u.by)+' · '+fmtDateTime(u.at)+'</small></div>';}).join(''):'<div class="goal-update" style="color:var(--muted);">No updates yet.</div>') +
+            '<div class="inline-update"><input data-mg-update-input="'+g.id+'" type="text" placeholder="Add progress update…"><button class="ghost" data-mg-update-save="'+g.id+'">Update</button></div></div>' +
+            '</div>';
+        });
+        html += '</div>';
+      });
+    } else {
+      html += '<p style="color:var(--muted);font-size:13.5px;margin:0;">No monthly goals yet.</p>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function wireGoalsTab(){
+    document.getElementById('mg-save').addEventListener('click', async function(){
+      var text = document.getElementById('mg-text').value.trim();
+      if(!text) return;
+      var month = document.getElementById('mg-month').value;
+      var owner = document.getElementById('mg-owner').value.trim();
+      var recurring=document.getElementById('mg-recurring').checked;
+      var remindDay=Math.max(1,Math.min(28,parseInt(document.getElementById('mg-remind-day').value,10)||1));
+      var id=uid();
+      var g={ id:id, month:month, text:text, owner:owner, status:'notstarted', createdBy:session.name, createdAt:Date.now(), recurring:recurring, recurrenceId:recurring?id:null, remindDay:remindDay, updates:[] };
+      data.monthlyGoals.push(g);
+      if(owner){ addPerson(owner); if(owner!==session.name) pushNotification(owner,'Goal assigned',session.name+' made you owner of monthly goal: "'+text+'"','goal-new-'+id+'-'+owner); }
+      await save();
+      renderTab();
+    });
+    document.querySelectorAll('[data-mg-status]').forEach(function(sel){
+      sel.addEventListener('change', async function(){
+        var g = data.monthlyGoals.find(function(x){ return x.id===sel.getAttribute('data-mg-status'); });
+        if(g){
+          g.status = sel.value;
+          notifyGoalPeople(g,'Goal updated',session.name+' changed "'+g.text+'" to '+sel.options[sel.selectedIndex].text+'.','goal-status-'+g.id+'-'+sel.value+'-'+Date.now());
+          await save(); renderTab();
+        }
+      });
+    });
+    document.querySelectorAll('[data-mg-update-save]').forEach(function(btn){
+      btn.addEventListener('click', async function(){
+        var id=btn.getAttribute('data-mg-update-save');
+        var g=data.monthlyGoals.find(function(x){return x.id===id;});
+        var input=document.querySelector('[data-mg-update-input="'+id+'"]');
+        if(!g || !input || !input.value.trim()) return;
+        if(!Array.isArray(g.updates)) g.updates=[];
+        var text=input.value.trim();
+        g.updates.push({id:uid(),text:text,by:session.name,at:Date.now()});
+        notifyGoalPeople(g,'Goal progress',session.name+' updated "'+g.text+'": '+text,'goal-progress-'+g.id+'-'+Date.now());
+        await save(); renderTab();
+      });
+    });
+    document.querySelectorAll('[data-edit-mg]').forEach(function(btn){
+      btn.addEventListener('click', async function(){
+        var g=data.monthlyGoals.find(function(x){return x.id===btn.getAttribute('data-edit-mg');}); if(!g) return;
+        var text=prompt('Goal:',g.text); if(text===null || !text.trim()) return;
+        var owner=prompt('Owner:',g.owner||''); if(owner===null) return;
+        var remind=prompt('Reminder day (1-28):',String(g.remindDay||1)); if(remind===null) return;
+        var recurring=confirm(g.recurring?'This goal repeats monthly. Keep it recurring?':'Make this goal repeat every month?');
+        g.text=text.trim(); g.owner=owner.trim(); g.remindDay=Math.max(1,Math.min(28,parseInt(remind,10)||1));
+        g.recurring=recurring;
+        if(recurring && !g.recurrenceId) g.recurrenceId=g.id;
+        if(!recurring) g.recurrenceId=null;
+        if(g.owner) addPerson(g.owner);
+        await save(); renderTab();
+      });
+    });
+    document.querySelectorAll('[data-del-mg]').forEach(function(btn){
+      btn.addEventListener('click', async function(){
+        var id=btn.getAttribute('data-del-mg');
+        var g=data.monthlyGoals.find(function(x){return x.id===id;});
+        if(g && g.recurring && confirm('Delete only this month? Press Cancel to delete the whole recurring series.')){
+          data.monthlyGoals=data.monthlyGoals.filter(function(x){return x.id!==id;});
+        } else if(g && g.recurring){
+          data.monthlyGoals=data.monthlyGoals.filter(function(x){return x.recurrenceId!==g.recurrenceId;});
+        } else {
+          data.monthlyGoals=data.monthlyGoals.filter(function(x){return x.id!==id;});
+        }
+        await save(); renderTab();
+      });
+    });
+  }
+
+  // ---------------- NOTIFICATIONS TAB ----------------
+  function notificationsTabHtml(){
+    var mine=data.notifications.filter(function(n){return n.to===session.name;}).sort(function(a,b){return b.createdAt-a.createdAt;});
+    var html='<div class="flat-panel"><div class="section-head"><h3>My notifications</h3><div style="display:flex;gap:8px;"><button class="ghost" id="enable-alerts-btn">Enable desktop alerts</button><button class="ghost" id="mark-all-read-btn">Mark all read</button></div></div>';
+    if(!mine.length) html+='<p style="color:var(--muted);font-size:13.5px;">No notifications yet.</p>';
+    mine.forEach(function(n){ html+='<div class="notice-card'+(n.read?'':' unread')+'"><div class="notice-body"><div class="notice-title"><strong>'+esc(n.type)+'</strong> · '+esc(n.text)+'</div><div class="notice-meta">'+fmtDateTime(n.createdAt)+'</div></div>'+(n.read?'':'<button class="ghost" data-read-notice="'+n.id+'">Read</button>')+'</div>'; });
+    html+='</div>'; return html;
+  }
+  function wireNotificationsTab(){
+    var enable=document.getElementById('enable-alerts-btn'); if(enable) enable.addEventListener('click',enableDesktopAlerts);
+    var all=document.getElementById('mark-all-read-btn'); if(all) all.addEventListener('click',async function(){ data.notifications.forEach(function(n){if(n.to===session.name)n.read=true;}); await save(); renderTabs(); renderTab(); });
+    document.querySelectorAll('[data-read-notice]').forEach(function(btn){btn.addEventListener('click',async function(){var n=data.notifications.find(function(x){return x.id===btn.getAttribute('data-read-notice');});if(n)n.read=true;await save();renderTabs();renderTab();});});
+  }
+
+  // ---------------- ADMIN TAB ----------------
+  function buildFeed(){
+    var feed = [];
+    data.projects.forEach(function(p){
+      p.entries.forEach(function(e){
+        feed.push({ type:'Log entry', project:p.name, who:e.author, at:e.date, text:(e.done||e.pending||'').slice(0,90) });
+      });
+    });
+    data.actionItems.forEach(function(a){
+      feed.push({ type:'Action item', project:'—', who:a.createdBy, at:a.createdAt, text:a.text.slice(0,90) });
+    });
+    data.monthlyGoals.forEach(function(g){
+      feed.push({ type:'Monthly goal', project:'—', who:g.createdBy, at:g.createdAt, text:g.text.slice(0,90) });
+    });
+    return feed.sort(function(a,b){ return b.at-a.at; }).slice(0,40);
+  }
+
+  function adminTabHtml(){
+    var totalEntries = data.projects.reduce(function(s,p){ return s+p.entries.length; },0);
+    var openActions = data.actionItems.filter(function(a){ return a.status!=='done'; }).length;
+    var today=todayIso();
+    var overdue=data.actionItems.filter(function(a){return a.status!=='done' && a.dueDate && a.dueDate<today;}).length;
+    var recurring=data.monthlyGoals.filter(function(g){return g.recurring;}).length;
+    var unread=data.notifications.filter(function(n){return !n.read;}).length;
+    var lastProject=data.projects.slice().sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);})[0] || null;
+    var lastProjectStarter=lastProject ? (lastProject.createdBy || (lastProject.entries && lastProject.entries.length ? lastProject.entries.slice().sort(function(a,b){return (a.date||0)-(b.date||0);})[0].author : 'Unknown')) : '—';
+    var html = '<div class="flat-panel">';
+    html += '<div class="admin-warning">Admin view — manage team access, recurring work, reminders and activity. Shared team data is stored in normalized Render PostgreSQL tables. Changes are synced record-by-record so different people can safely update separate projects, actions, goals and notifications at the same time.</div>';
+    html += '<div class="admin-grid">';
+    html += '<div class="metric"><div class="num">' + data.projects.length + '</div><div class="lbl">Total projects started</div></div>';
+    html += '<div class="metric"><div class="num" style="font-size:18px;">' + esc(lastProjectStarter) + '</div><div class="lbl">Last person to start a project</div>' + (lastProject ? '<div style="font-size:11.5px;color:var(--muted);margin-top:4px;">'+esc(lastProject.name)+' · '+fmtDate(lastProject.createdAt)+'</div>' : '') + '</div>';
+    html += '<div class="metric"><div class="num">' + totalEntries + '</div><div class="lbl">Log entries</div></div>';
+    html += '<div class="metric"><div class="num">' + openActions + '</div><div class="lbl">Open actions</div></div>';
+    html += '<div class="metric"><div class="num">' + overdue + '</div><div class="lbl">Overdue actions</div></div>';
+    html += '<div class="metric"><div class="num">' + recurring + '</div><div class="lbl">Recurring goal entries</div></div>';
+    html += '<div class="metric"><div class="num">' + unread + '</div><div class="lbl">Unread alerts</div></div>';
+    html += '</div>';
+
+    html += '<div class="section-head"><h3>Notification controls</h3></div>' +
+      '<div class="entry-form">' +
+      '<label class="check-row"><input id="admin-notify-actions" type="checkbox" '+(data.settings.notifyAdminsAllActions!==false?'checked':'')+'> Notify admins when any new action item is created</label>' +
+      '<div class="frow"><label>Action due reminder (days before due)</label><input id="admin-due-days" type="number" min="0" max="14" value="'+esc(String(data.settings.dueReminderDays==null?1:data.settings.dueReminderDays))+'"></div>' +
+      '<div class="form-actions"><button class="ghost" id="enable-admin-alerts">Enable desktop alerts</button><button class="primary" id="save-notification-settings">Save notification settings</button></div></div>';
+
+    html += '<div class="section-head" style="margin-top:4px;"><h3>Backup & Data Tools</h3></div>';
+    html += '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;">' +
+      '<button class="ghost" id="export-json-btn">Export JSON Backup</button>' +
+      '<button class="ghost" id="import-json-btn">Import JSON Data</button>' +
+      '<button class="ghost" id="clear-old-notices">Clear read notifications</button>' +
+      '<input type="file" id="import-json-file" accept=".json" style="display:none;">' +
+      '</div>';
+
+    html += '<div class="section-head" style="margin-top:4px;"><h3>Recent activity</h3></div>';
+    var feed = buildFeed();
+    if(feed.length){
+      feed.forEach(function(f){
+        html += '<div class="feed-item"><span class="feed-tag">' + esc(f.type) + '</span>' +
+          '<div class="feed-body"><div>' + esc(f.text || '(no text)') + '</div>' +
+          '<div class="feed-meta">' + esc(f.who) + (f.project!=='—' ? ' · ' + esc(f.project) : '') + ' · ' + fmtDateTime(f.at) + '</div></div></div>';
+      });
+    } else html += '<p style="color:var(--muted);font-size:13.5px;">No activity yet.</p>';
+
+    html += '<div class="section-head" style="margin-top:22px;"><h3>People & workload</h3></div>';
+    if(data.people.length){
+      data.people.slice().sort().forEach(function(n){
+        var logs=data.projects.reduce(function(s,p){return s+p.entries.filter(function(e){return e.author===n;}).length;},0);
+        var actions=data.actionItems.filter(function(a){return a.assignee===n && a.status!=='done';}).length;
+        var goals=data.monthlyGoals.filter(function(g){return g.owner===n && g.status!=='done';}).length;
+        var alerts=data.notifications.filter(function(x){return x.to===n && !x.read;}).length;
+        html += '<div class="roster-row"><span>'+esc(n)+(data.settings.adminPeople.indexOf(n)!==-1?' <span class="recurring-badge">Admin</span>':'')+'</span><span style="color:var(--muted);">'+logs+' logs · '+actions+' actions · '+goals+' goals · '+alerts+' alerts</span></div>';
+      });
+    } else html += '<p style="color:var(--muted);font-size:13.5px;">No one has logged in yet.</p>';
+
+    html += '<div class="section-head" style="margin-top:22px;"><h3>Passcodes</h3></div>';
+    html += '<div class="admin-settings-row"><span>Team passcode</span><span class="pass-val">' + esc(data.settings.teamPasscode||'—') + '</span></div>';
+    html += '<div class="admin-settings-row"><span>Admin passcode</span><span class="pass-val">' + esc(data.settings.adminPasscode||'—') + '</span></div>';
+    html += '<div class="form-actions" style="margin-top:10px;"><button class="ghost" id="reset-team-pass">Reset team passcode</button><button class="ghost" id="reset-admin-pass">Reset admin passcode</button></div>';
+    html += '</div>'; return html;
+  }
+
+  function wireAdminTab(){
+    var saveSettings=document.getElementById('save-notification-settings'); if(saveSettings) saveSettings.addEventListener('click',async function(){
+      data.settings.notifyAdminsAllActions=document.getElementById('admin-notify-actions').checked;
+      data.settings.dueReminderDays=Math.max(0,Math.min(14,parseInt(document.getElementById('admin-due-days').value,10)||0));
+      await save(); checkDueAlerts(); await save(); showToast('Notification settings saved.'); renderTab();
+    });
+    var enable=document.getElementById('enable-admin-alerts'); if(enable) enable.addEventListener('click',enableDesktopAlerts);
+    var clear=document.getElementById('clear-old-notices'); if(clear) clear.addEventListener('click',async function(){data.notifications=data.notifications.filter(function(n){return !n.read;});await save();renderTab();showToast('Read notifications cleared.');});
+    var resetBtn = document.getElementById('reset-team-pass');
+    if(resetBtn) resetBtn.addEventListener('click', async function(){ var np=prompt('New team passcode:'); if(!np)return; data.settings.teamPasscode=np; await save(); alert('Team passcode updated.'); });
+    var resetAdmin=document.getElementById('reset-admin-pass');
+    if(resetAdmin) resetAdmin.addEventListener('click',async function(){var np=prompt('New admin passcode:');if(!np)return;data.settings.adminPasscode=np;await save();alert('Admin passcode updated.');});
+
+    var exportBtn = document.getElementById('export-json-btn');
+    if(exportBtn) exportBtn.addEventListener('click', function(){ var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='customer-delight-handover-backup-'+todayIso()+'.json';a.click();URL.revokeObjectURL(url); });
+    var importBtn=document.getElementById('import-json-btn'), fileInput=document.getElementById('import-json-file');
+    if(importBtn && fileInput){
+      importBtn.addEventListener('click',function(){fileInput.click();});
+      fileInput.addEventListener('change',function(ev){var file=ev.target.files[0];if(!file)return;var reader=new FileReader();reader.onload=async function(e){try{var parsed=JSON.parse(e.target.result);if(parsed&&typeof parsed==='object'){data=Object.assign({settings:{teamPasscode:null,adminPasscode:null,dueReminderDays:1,notifyAdminsAllActions:true,adminPeople:[]},people:[],projects:[],actionItems:[],monthlyGoals:[],notifications:[]},parsed);if(!data.notifications)data.notifications=[];if(!data.settings.adminPeople)data.settings.adminPeople=[];ensureRecurringGoals();await save();showToast('Data imported successfully!');renderTab();}}catch(err){alert('Invalid JSON backup file.');}};reader.readAsText(file);});
+    }
+  }
+
+  async function syncSharedData(){
+    if(!session.loggedIn || document.hidden || saveInProgress) return;
+    try{
+      var localChanges=buildChanges(lastSyncedData,data);
+      if(hasChanges(localChanges)) return;
+      var res=await storage.get('handover-data', true);
+      if(!res || !res.value) return;
+      var incoming=normalizeState(JSON.parse(res.value));
+      if(!sameValue(incoming,data)){
+        data=incoming;
+        lastSyncedData=cloneData(data);
+        if(data.projects.length && !project(selectedId)) selectedId=data.projects[0].id;
+        renderTabs(); renderTab(); setSaveState('Synced');
+      } else setSaveState('Connected');
+    }catch(e){ setSaveState('Offline'); console.error('sync failed',e); }
+  }
+  setInterval(syncSharedData, 3000);
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) syncSharedData(); });
+
+  document.addEventListener('keydown', function(ev){
+    if((ev.ctrlKey||ev.metaKey) && ev.key.toLowerCase()==='s'){
+      var btn=document.getElementById('ef-save');
+      if(btn){ ev.preventDefault(); btn.click(); }
+    }
+  });
+
+  // ---------------- BOOT ----------------
+  (async function boot(){
+    await loadData();
+    checkDueAlerts();
+    await save();
+    renderLogin();
+  })();
+})();
+</script>
+</body>
+</html>

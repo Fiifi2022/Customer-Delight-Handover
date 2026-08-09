@@ -1,0 +1,17 @@
+{
+  "name": "customer-delight-handover",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Multi-user Customer Delight Handover for Render with normalized PostgreSQL storage",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}

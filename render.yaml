@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: customer-delight-handover
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: customer-delight-handover-db
+          property: connectionString
+
+databases:
+  - name: customer-delight-handover-db
+    plan: free
+    databaseName: customer_delight_handover
+    user: customer_delight_handover
